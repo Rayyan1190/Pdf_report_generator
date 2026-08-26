@@ -22,3 +22,16 @@ def create_books_table(connection):
         """
     )
     connection.commit()
+
+# Create the reports table if it does not already exist
+def create_reports_table(connection):
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS reports (
+            id INTEGER PRIMARY KEY,
+            path TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    connection.commit()
