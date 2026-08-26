@@ -61,6 +61,14 @@ curl.exe -i -X POST http://localhost:8000/reports
 curl.exe -o my_report.pdf http://localhost:8000/reports/1/file
 ```
 
+Calling `POST /reports` again on the same day returns the same report instead of making a new one.
+To force a brand new report anyway, send `force: true` in the body (PowerShell needs the double
+quotes escaped with backticks like this):
+
+```
+curl.exe -i -X POST http://localhost:8000/reports -H "Content-Type: application/json" -d "{`"force`": true}"
+```
+
 ## Aggregation SQL
 
 These four queries live in `get_report_data()` in `app/reports.py` and feed the report:
