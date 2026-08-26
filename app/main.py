@@ -1,7 +1,7 @@
 # FastAPI app entry point for the pdf report generator service
-from datetime import datetime
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from datetime import datetime, date
+from fastapi import FastAPI, HTTPException, Body
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.database import get_connection, create_books_table, create_reports_table
 from app.reports import get_report_data, get_all_books
@@ -24,10 +24,27 @@ ensure_tables()
 def health():
     return {"status": "ok"}
 
-# Run the full query render store pipeline and return the new report id and file link
-@app.post("/reports", status_code=201)
-def create_report():
+# Run the full query render store pipeline, or reuse today's report unless force is set
+@app.post("/reports")
+def create_report(payload: dict | None = Body(default=None)):
+    force = bool(payload.get("force")) if payload else False
     connection = get_connection()
+    today = date.today().isoformat()
+
+    # Reuse the newest report from today instead of generating a duplicate
+    if not force:
+        existing = connection.execute(
+            "SELECT id FROM reports WHERE created_at LIKE ? ORDER BY id DESC LIMIT 1",
+            (f"{today}%",),
+        ).fetchone()
+        if existing is not None:
+            report_id = existing[0]
+            connection.close()
+            return JSONResponse(
+                status_code=200,
+                content={"id": report_id, "file": f"/reports/{report_id}/file"},
+            )
+
     now = datetime.now().isoformat()
 
     # Insert a placeholder row first so we get an id to name the pdf file after
@@ -48,7 +65,10 @@ def create_report():
     connection.commit()
     connection.close()
 
-    return {"id": report_id, "file": f"/reports/{report_id}/file"}
+    return JSONResponse(
+        status_code=201,
+        content={"id": report_id, "file": f"/reports/{report_id}/file"},
+    )
 
 # Return the report row including its file link, or 404 if it does not exist
 @app.get("/reports/{report_id}")
