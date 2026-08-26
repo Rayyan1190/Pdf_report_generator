@@ -31,3 +31,12 @@ def get_report_data():
         "top_expensive_books": top_expensive_books,
         "books_per_rating": books_per_rating,
     }
+
+# Fetch every book row for the full listing table in the pdf
+def get_all_books():
+    connection = get_connection()
+    rows = connection.execute(
+        "SELECT title, price, rating FROM books ORDER BY id"
+    ).fetchall()
+    connection.close()
+    return [{"title": row[0], "price": row[1], "rating": row[2]} for row in rows]

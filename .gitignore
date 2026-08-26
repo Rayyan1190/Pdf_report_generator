@@ -1,0 +1,12 @@
+# Generated database, never commit real or seeded data files
+report.db
+
+# Generated pdf reports and any stray test downloads
+reports/
+my_report.pdf
+
+# Python cache and virtual environment folders
+__pycache__/
+*.pyc
+venv/
+.venv/
